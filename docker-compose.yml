@@ -22,7 +22,7 @@ services:
     container_name: worklog_web
     restart: unless-stopped
     ports:
-      - '8899:3000' # 宿主机 8899 → 容器内 3000（Next 监听端口）
+      - '9901:3000' # 宿主机 9901 → 容器内 3000（Next 监听端口）
     environment:
       # 密钥通过运行时环境变量注入，不写死在代码/镜像里（线上务必设置真实值）
       JWT_SECRET: ${JWT_SECRET}

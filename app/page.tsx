@@ -59,12 +59,20 @@ export default async function Home({
   const goalHours = setting ? num(setting.goalHours) : 10;
   const dueDays = due?.value != null ? num(due.value) : null;
 
-  // 聚合统计
-  const actualDays = new Set(list.map((r) => r.date)).size;
-  const totalHours = list.reduce((s, r) => s + num(r.workHours), 0);
-  const overtime = list.reduce((s, r) => {
-    const diff = num(r.workHours) - standardHours;
-    return s + (diff > 0 ? diff : 0);
+  // 已完成打卡的记录（上班、下班时间齐全）才参与统计
+  const completed = list.filter((r) => r.onDutyTime && r.offDutyTime);
+  // 实际出勤：加班（attendance===0）不计入，半天计 0.5，全天计 1
+  const actualDays = completed.reduce((s, r) => {
+    const a = num(r.attendance);
+    if (a === 0) return s;
+    if (a === 0.5) return s + 0.5;
+    return s + 1;
+  }, 0);
+  const totalHours = completed.reduce((s, r) => s + num(r.workHours), 0);
+  // 加班总时长：加班类当天全部工时计入；其余仅超出标准工时的部分计入
+  const overtime = completed.reduce((s, r) => {
+    const h = num(r.workHours);
+    return num(r.attendance) === 0 ? s + h : s + Math.max(0, h - standardHours);
   }, 0);
   const avgHours = actualDays > 0 ? totalHours / actualDays : 0;
   const needToGoal =
